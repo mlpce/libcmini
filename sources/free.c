@@ -36,9 +36,20 @@ void free(void *param)
 	/* stick it into free list, preserving ascending address order */
 	head = &_mchunk_free_list;
 	next = head->next;
-	while (next != head && next < r) 
-		next = next->next;
-
+	prev = head->prev;
+	/* Make a guess on the best search direction */
+	if (r > next + ((prev - next) >> 1))
+	{
+		/* search backwards */
+		while (prev != head && prev > r) 
+			prev = prev->prev;
+		next = prev->next;
+	} else
+	{
+		/* search forwards */
+		while (next != head && next < r) 
+			next = next->next;
+	}
 	r->next = next;
 	r->prev = next->prev;
 	r->prev->next = r;

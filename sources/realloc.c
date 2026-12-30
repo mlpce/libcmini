@@ -67,13 +67,23 @@ void *realloc(void *r, size_t n)
 	} else if (p->size < sz)
 	{
 		/* block too small, get new one */
-		struct mem_chunk *head, *s, *next;
+		struct mem_chunk *head, *s, *next, *prev;
 
 		head = &_mchunk_free_list;
 		next = head->next;
-		while (next != head && next < p)
+		prev = head->prev;
+		/* Make a guess on the best search direction */
+		if (p > next + ((prev - next) >> 1))
 		{
-			next = next->next;
+			/* search backwards */
+			while (prev != head && prev > p) 
+				prev = prev->prev;
+			next = prev->next;
+		} else
+		{
+			/* search forwards */
+			while (next != head && next < p) 
+				next = next->next;
 		}
 
 		/* merge after if possible */
